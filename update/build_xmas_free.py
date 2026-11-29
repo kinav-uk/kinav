@@ -16,6 +16,7 @@ GRANDKIDS = "/printables/christmas-activities-with-grandparents/"
 CAREHOMES = "/for-care-homes/"
 QUIZ = "/printables/christmas-quiz-for-older-people/"
 GIFTS = "/articles/christmas-gifts-for-elderly-parents/"
+SCAMS = "/articles/christmas-scams-older-people/"
 XMAS_CSS = ('<style>.xm{background:#fff;color:#18232e;border:3px solid #1e5b3f;border-radius:18px;padding:18px;max-width:760px}'
             '.xm h2{font-size:28px;margin:0 0 6px;color:#a3262a}.xm .note{font-size:12px;margin:10px 0 0}'
             '.shopnote{border:2px solid #e9c46a;background:#fdf6e3;border-radius:16px;padding:16px}'
@@ -389,6 +390,44 @@ def gifts_page(updated, links):
                                    "\n".join(body), updated, kind="guide")
 
 
+# Shared in local Facebook groups with the scam alert reels (Dec 2026): what each scam looks like and what to do.
+SCAM_LIST = [
+    ("Fake Winter Fuel Payment texts", "A text saying they need to \"apply\" or \"confirm their details\" to get the Winter Fuel Payment, with a link.",
+     "In England the Winter Fuel Payment is paid automatically. There's nothing to apply for, and the government won't text asking for bank details. Don't click. Forward the text to 7726."),
+    ("\"We missed you\" delivery texts", "A text about a parcel that couldn't be delivered, asking for a small fee to redeliver it.",
+     "Don't click the link. Check deliveries on the shop's or courier's own app or website. Forward the text to 7726, then delete it."),
+    ("\"This is your bank\" calls", "A call saying their account is at risk and money must be moved to a \"safe account\", sometimes from someone claiming to be the police.",
+     "Banks and the police never ask anyone to move money. Hang up, wait a minute, then call 159 from a different phone if possible. 159 connects to most UK banks."),
+    ("Energy rebate texts and emails", "A message saying they're owed money off their energy bill and need to enter card details to get it.",
+     "Energy companies take money off bills themselves. Don't click. If unsure, call the number on a real bill."),
+    ("Doorstep cold callers", "Someone at the door saying the roof, gutters or drive needs urgent work before Christmas, for cash.",
+     "They don't have to open the door. Genuine energy and water staff carry ID and can be checked by calling the company. Our free No Cold Callers sign helps."),
+    ("Too-good-to-be-true deals", "Big discounts on social media, especially asking to pay by bank transfer.",
+     "Pay by card, not bank transfer: card payments have more protection. If a deal looks too good to be true, it usually is."),
+]
+
+
+def scams_page(updated, links):
+    cards = "".join('<section class="panel stack-sm"><h2>%d. %s</h2><p><b>What it looks like:</b> %s</p><p><b>What to do:</b> %s</p></section>'
+                    % (n, build_pages.e(t), build_pages.e(a), build_pages.e(b)) for n, (t, a, b) in enumerate(SCAM_LIST, 1))
+    body = ['<div class="stack-sm"><h1>Christmas scams to warn Mum and Dad about (UK)</h1>'
+            '<p class="lede">Scammers are busiest in the run-up to Christmas, and older people are often targeted. '
+            'Here are 6 common scams, what they look like and what to do. Share this page with your family.</p></div>',
+            '<section class="panel stack-sm"><h2>3 numbers worth knowing</h2><ul>'
+            '<li><b>7726</b>: forward scam texts here, free.</li>'
+            '<li><b>159</b>: to call your bank safely if you think it\'s a scam.</li>'
+            '<li><b>101</b>: to report a scam to the police. In an emergency, call 999.</li></ul></section>',
+            cards,
+            '<section class="panel stack-sm"><h2>If money has gone</h2><p>Call the bank on 159 straight away: the sooner they know, the more chance of getting it back. '
+            'Then report it to the police on 101. Being scammed is never anyone\'s fault, and it happens to clever, careful people.</p></section>',
+            '<section class="panel"><h2>Free printables that help</h2><div class="grid">'
+            '<a href="/printables/no-cold-callers-door-sign/">Free No Cold Callers door sign</a>'
+            '<a href="/printables/important-phone-numbers-list/">Free large-print phone numbers list</a></div></section>']
+    return SCAMS, build_pages.page(SCAMS, "Christmas scams to warn elderly parents about (UK): 6 to know | Kinav",
+                                   "6 common Christmas scams targeting older people in the UK, from fake Winter Fuel Payment texts to \"your bank\" calls, and what to do. Free to share.",
+                                   "\n".join(body), updated, kind="guide")
+
+
 def _free(html, h1, lede, tips, shopbox):
     return [SHEET_CSS, '<div class="stack-sm noprint"><h1>%s</h1><p class="lede">%s What you type stays on this page: it isn\'t saved or sent anywhere.</p>'
             '<p><button class="btn" type="button" onclick="print()">Print it</button></p></div>' % (h1, lede), html, shopbox,
@@ -400,4 +439,4 @@ def pages(updated):
     import build_guides as bg
     links = bg.LISTING_LINKS
     return [ws_page(updated, links), bingo_page(updated, links), dinner_page(updated, links), cards_page(updated, links), countdown_page(updated, links), grandkids_page(updated, links),
-            carehomes_page(updated, links), quiz_page(updated, links), gifts_page(updated, links)]
+            carehomes_page(updated, links), quiz_page(updated, links), gifts_page(updated, links), scams_page(updated, links)]
