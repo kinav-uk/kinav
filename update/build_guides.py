@@ -839,6 +839,28 @@ def pro_box(path, html_text):
         return html_text
     return html_text.replace('<footer class="tiny muted">', PRO_BOX + '<footer class="tiny muted">', 1)
 
+
+# Short web addresses shown on the reels, easy to read and type (added 30 Nov 2026). Each forwards to the real page,
+# tagged ?utm_source=reel so GoatCounter shows "reel" as where the visit came from.
+SHORT = {"shop": "/planners/", "scams": "/articles/christmas-scams-older-people/", "benefits": "/benefits-calculator/",
+         "bluebadge": "/guides/how-to-apply-for-a-blue-badge/", "contract": "/guides/care-home-contract-checklist/",
+         "chc": "/guides/nhs-continuing-healthcare-checklist-and-assessment/", "carers-allowance": "/guides/how-to-claim-carers-allowance/",
+         "doorsign": "/printables/no-cold-callers-door-sign/", "phones": "/printables/important-phone-numbers-list/",
+         "warm": "/articles/keeping-an-older-parent-warm-winter/", "games": "/shop/retro-christmas-games/", "bundle": "/shop/christmas-bundle/",
+         "letstalk": "/shop/christmas-cards/", "talking": "/shop/talking-cards/", "treecard": "/shop/christmas-tree-card/",
+         "expresscard": "/shop/christmas-express-card/", "birthday": "/planners/#birthday", "advent": "/shop/christmas-activity-programme/",
+         "giftplanner": "/shop/christmas-gift-planner/", "carehome": "/for-care-homes/", "calendar": "/shop/calendar-2027/",
+         "memories": "/shop/reminiscence-cards/", "planahead": "/shop/planning-ahead/"}
+
+
+def short_links():
+    for name, target in SHORT.items():
+        to = target.replace("#", "?utm_source=reel#") if "#" in target else target + "?utm_source=reel"
+        save(name, '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+                   '<meta http-equiv="refresh" content="0; url=%s"><link rel="canonical" href="%s%s"><title>Kinav</title></head>'
+                   '<body><p><a href="%s">Continue to Kinav</a></p><script>location.replace("%s")</script></body></html>\n'
+                   % (to, build_pages.SITE, target.split("#")[0], to, to))
+
 HOUSE_FAQS = [
     ("Will Mum have to sell her house to pay for care at home?", "No. In England, the home is never counted when someone gets care in their own home."),
     ("Is the house counted if they move into a care home?", "It can be, but not if their partner, a relative aged 60 or over, a relative who is disabled, or a child under 18 they support still lives there."),
@@ -1009,6 +1031,7 @@ def main(updated):
     save("guides", build_pages.page("/guides/", "Guides for family carers: care homes, costs, benefits and plans | Kinav",
                                     "Free guides for families caring for an older parent in England: choosing a care home, care costs, benefits, Blue Badge, hospital discharge and 30-day plans.",
                                     "\n".join(body), updated, kind="guide"))
+    short_links()
     council_pages(kc, updated)
     print("Guide pages: %d" % (len(pages) + 1))
     write_llms(pages)
