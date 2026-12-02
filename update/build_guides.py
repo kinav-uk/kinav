@@ -853,13 +853,29 @@ SHORT = {"shop": "/planners/", "scams": "/articles/christmas-scams-older-people/
          "memories": "/shop/reminiscence-cards/", "planahead": "/shop/planning-ahead/"}
 
 
+# short links that skip our shop page and open the Etsy listing (released 2 Dec 2026: Facebook viewers weren't reaching Etsy)
+SHORT_ETSY = {"games": "retro-christmas-games", "bundle": "christmas-bundle", "letstalk": "christmas-cards", "talking": "talking-cards",
+              "treecard": "christmas-tree-card", "expresscard": "christmas-express-card", "advent": "christmas-activity-programme",
+              "giftplanner": "christmas-gift-planner", "calendar": "calendar-2027", "memories": "reminiscence-cards", "planahead": "planning-ahead"}
+
+
 def short_links():
     for name, target in SHORT.items():
+        if name in SHORT_ETSY and SHORT_ETSY[name] in LISTING_LINKS:
+            # count the tap with GoatCounter's pixel (as /go/<name>, referrer "reel"), then go on to Etsy
+            to = LISTING_LINKS[SHORT_ETSY[name]]
+            save(name, '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+                       '<meta http-equiv="refresh" content="1; url=%s"><title>Kinav on Etsy</title></head>'
+                       '<body><p><a href="%s">Continue to Kinav on Etsy</a></p><script>var i=new Image();'
+                       'i.onload=i.onerror=function(){location.replace("%s")};i.src="https://kinav.goatcounter.com/count?p=/go/%s&r=reel&t=Reel%%20to%%20Etsy";'
+                       'setTimeout(function(){location.replace("%s")},600)</script></body></html>\n' % (to, to, to, name, to))
+            continue
         to = target.replace("#", "?utm_source=reel#") if "#" in target else target + "?utm_source=reel"
         save(name, '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
                    '<meta http-equiv="refresh" content="0; url=%s"><link rel="canonical" href="%s%s"><title>Kinav</title></head>'
                    '<body><p><a href="%s">Continue to Kinav</a></p><script>location.replace("%s")</script></body></html>\n'
                    % (to, build_pages.SITE, target.split("#")[0], to, to))
+
 
 HOUSE_FAQS = [
     ("Will Mum have to sell her house to pay for care at home?", "No. In England, the home is never counted when someone gets care in their own home."),
